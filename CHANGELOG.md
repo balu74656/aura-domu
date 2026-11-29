@@ -1,5 +1,9 @@
 # Changelog
 
+## Fork balu74656 – čeština
+
+- Přidán český jazyk (`language: cs`, automaticky podle jazyka profilu HA, volba „Čeština“ v Nastavení): překlad všech textů, české skloňování, datum, světové strany, F1 země.
+
 ## 0.16.1 — poprawki z audytu 0.16
 
 - Ochrona: otwarcie bramy i drzwi garażowych dopiero po drugim stuknięciu (jak zamek); potwierdzenie kasuje się przy zmianie zakładki; kafelek Ochrona na ekranie Dom pokazuje też otwartą bramę i zamek albo bramę bez odczytu.
