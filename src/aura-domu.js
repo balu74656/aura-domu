@@ -526,7 +526,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .tl-ticks span{position:absolute;transform:translateX(-50%)}
 .tl-ticks span:first-child{transform:none}.tl-ticks span:last-child{transform:translateX(-100%)}
 .tl-empty{color:var(--muted);font-size:13px}
-.ef-wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:17px;margin-bottom:6px}
+.ef-wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:17px;margin-bottom:6px;align-items:start}
 @media(max-width:950px){.ef-wrap{grid-template-columns:1fr}}
 .ef-wrap .tile{justify-content:flex-start;align-items:stretch}
 .ef-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%}
