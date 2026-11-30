@@ -1537,7 +1537,7 @@ class AuraDomu extends HTMLElement {
     if (binNext && binNext.n <= 1) chips.push(['bin',`${T(binNext.n === 0 ? 'Kosze dziś' : 'Kosze jutro')}: ${andList(binNext.bins.map(b=>b.adj))}`]);
     const brief = [lights.some(available) && `${T('Światła')} · ${lightsOn.length} ${T('wł.')}`,mainHeats ? T('Ogrzewanie pracuje') : roomsCall && T('Pokoje proszą o ciepło'),urgent.length && T('Wykryto alarm')].filter(Boolean).join(' / ');
     this.snapshot = {
-      brief:brief || T('Stan urządzeń i pomieszczeń'), weather:weather ? this.stateText(weather) : '', power, chips, mood,
+      brief:brief || T('Stan urządzeń i pomieszczeń'), weather:this.outdoorText(weather), power, chips, mood,
       hue:mood === 'alert' ? 6 : mood === 'notice' ? 354 : this.config?.notifications !== false ? 142 : Math.round(210 + Math.min(1,Math.max(0,(avg - 16) / 6)) * 175) % 360,
       tempo:mood === 'alert' ? 1.6 : watts == null ? 6.5 : Math.round(Math.max(2.2,Math.min(6.5,6.5 - watts / 700)) * 4) / 4,
       caption:mood === 'notice' ? T('Powiadomień: {n}',{n:notes.length}) : T({alert:'Uwaga',night:'Dom odpoczywa',active:'Dom pracuje',calm:'Spokojnie'}[mood]),
@@ -2154,7 +2154,8 @@ class AuraDomu extends HTMLElement {
     const temps = rooms.map(room=>this.roomTemp(room)).filter(Number.isFinite);
     this.$('#climate-intro').textContent = temps.length ? T('Średnio {t} w {n}',{t:format(temps.reduce((a,b)=>a + b,0) / temps.length,unit),n:plN(temps.length,'pomieszczeniu','pomieszczeniach','pomieszczeniach')}) : T('Brak odczytów temperatury');
     const weather = this.getModel().rows.find(row=>row.domain === 'weather' && available(row) && (!this.config?.weather_entity || row.id === this.config.weather_entity));
-    const head = weather ? `<span class="state-chip">${icon('weather')}${T('Na zewnątrz')} · ${escapeHTML(this.stateText(weather))}</span>` : '';
+    const outTxt = this.outdoorText(weather);
+    const head = outTxt ? `<span class="state-chip">${icon('weather')}${T('Na zewnątrz')} · ${escapeHTML(outTxt)}</span>` : '';
     this.setHTML('#climate-body',this.block('Pomieszczenia','rooms',tiles ? `<div class="rooms">${tiles}</div>` : '',head) + this.block('Termostaty i klimatyzacja','thermo',this.climateCards(items)));
   }
 
@@ -2827,6 +2828,15 @@ class AuraDomu extends HTMLElement {
     return h < 7 || h >= 19;
   }
   // oznámení HA (zvoneček): odběr persistent_notification/subscribe; knihovna WS ho po výpadku obnoví sama
+  // venkovní teplota: `outdoor_entity` (skutečné čidlo, např. kotle) má přednost před teplotou z předpovědi; stav počasí zůstává z weather
+  outdoorText(weather) {
+    const id = this.config?.outdoor_entity || this.config?.heating_page?.outdoor;
+    const row = id ? this.row(id) : null;
+    const val = row && available(row) && Number.isFinite(Number(row.state)) ? format(Number(row.state),row.attrs.unit_of_measurement || this.tempUnit()) : null;
+    if (val) return weather ? `${val} · ${stl(weather.state)}` : val;
+    return weather ? this.stateText(weather) : '';
+  }
+
   subscribeNotes() {
     const conn = this._hass?.connection;
     if (this.config?.notifications === false || !this.isConnected || !conn?.subscribeMessage || this.notesConn === conn) return;
@@ -3088,7 +3098,7 @@ class AuraDomu extends HTMLElement {
     void this.heatHistory();
     const unit = this.tempUnit();
     const weather = this.getModel().rows.find(row=>row.domain === 'weather' && available(row) && (!this.config?.weather_entity || row.id === this.config.weather_entity));
-    const out = p.outdoor ? this.reading(p.outdoor) : weather ? Number(weather.attrs.temperature) : null;
+    const out = p.outdoor || this.config?.outdoor_entity ? this.reading(p.outdoor || this.config.outdoor_entity) : weather ? Number(weather.attrs.temperature) : null;
     const mode = !src ? '—' : T(src.state === 'off' ? 'Wyłączone' : sa.preset_mode === 'eco' ? 'Eco' : 'Ogrzewanie');
     const chip = (g,t) => `<span class="state-chip">${icon(g)}${escapeHTML(t)}</span>`;
     this.$('#heating-intro').textContent = [this.displayText(p.boiler_name),srcN].filter(Boolean).join(' · ') + ` · ${T('instalacja na żywo')}`;
