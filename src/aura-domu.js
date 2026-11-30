@@ -115,9 +115,15 @@ button svg{flex:none}
 .stage[data-awake=true] .orb{--orb-x:-83%;--orb-y:38%;--orb-size:.24;animation:glow 2s ease-in-out infinite;outline:1px solid var(--signal);outline-offset:12px}
 .orb-caption{position:absolute;bottom:55px;left:0;right:0;text-align:center;color:var(--muted);font-size:11px;letter-spacing:.06em;pointer-events:none;transition:opacity .3s}
 .stage[data-mood=alert] .orb-caption,.stage[data-mood=notice] .orb-caption{color:var(--bad);font-weight:600}
-.note-list{display:grid;gap:7px;width:100%;max-width:440px;max-height:186px;overflow:auto;padding:2px 4px 4px 2px}
-.note-item{display:grid;gap:2px;text-align:left;border-radius:16px;padding:9px 13px;color:var(--ink);font-size:13px;line-height:1.3;border-left:3px solid var(--bad)}
-.note-item small{color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-list{display:grid;gap:10px;width:100%;max-width:440px;max-height:196px;overflow:auto;padding:6px 12px 12px 6px;margin:-6px 0 -12px -6px}
+.note-item{display:flex;align-items:center;gap:11px;min-height:54px;padding:8px 13px 8px 9px;border-radius:17px;color:var(--ink);background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-sm);transition:box-shadow .2s}
+.note-item:active{box-shadow:var(--sunken-sm)}
+.note-ico{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;color:var(--bad);background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs)}
+.note-ico svg{width:17px;height:17px}
+.note-text{display:grid;gap:1px;flex:1;min-width:0;line-height:1.3}
+.note-text b{font-size:13px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-text small{color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-item time{color:var(--muted);font-size:11px;white-space:nowrap;align-self:flex-start;margin-top:3px}
 .note-dialog{width:min(520px,calc(100vw - 30px));max-height:calc(100vh - 40px);border:1px solid var(--edge);border-radius:22px;background:var(--convex);box-shadow:var(--raised);color:var(--ink);padding:20px 22px;overflow:auto}
 .note-dialog::backdrop{background:#16192470}
 .note-dialog h2{margin:0;font-size:22px;font-weight:450;letter-spacing:-.02em}
@@ -630,7 +636,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 @media(max-width:480px){
   .aura{padding-inline:13px}.top{flex-wrap:wrap;gap:0;padding:10px 0 6px;min-height:0;margin-bottom:12px}.top-right{order:1}.nav{order:2;width:100%;margin-top:8px}.nav button{flex:1;padding-inline:8px}
   .stage{border-radius:22px;grid-template-columns:1fr 112px;min-height:0}.orb-zone{min-height:132px;margin-right:4px}.stage-copy{padding:14px 0 14px 15px}.clock{font-size:44px;margin:2px 0 1px}.stage-foot{display:none!important}.orbit{opacity:.45}.date{font-size:9px;gap:5px;letter-spacing:.07em}.date::before{width:10px}
-  .stage-copy:not(.is-event) .headline{font-size:20px}.headline{font-size:clamp(22px,6vw,30px)}#summary{gap:5px;margin-top:9px}.note-list{max-height:150px}.note-item{padding:7px 10px;font-size:12px}.state-chip{padding:3px 7px;font-size:10px}.state-chip svg{width:11px;height:11px}
+  .stage-copy:not(.is-event) .headline{font-size:20px}.headline{font-size:clamp(22px,6vw,30px)}#summary{gap:5px;margin-top:9px}.note-list{max-height:150px;gap:7px}.note-item{min-height:44px;padding:6px 10px 6px 7px;gap:9px}.note-ico{width:28px;height:28px;border-radius:9px}.note-ico svg{width:14px;height:14px}.note-text b{font-size:12px}.note-item time{display:none}.state-chip{padding:3px 7px;font-size:10px}.state-chip svg{width:11px;height:11px}
   .stage-foot{left:14px;right:11px;min-height:36px;font-size:10px}.stage-foot button{min-height:27px;font-size:10px;padding:4px 9px}.weather svg{width:12px;height:12px}
   .orb{width:64px}.orbit,.orbit-halo{width:150px}.orb-caption{display:none}.orb-contact{top:76%;width:52px;height:10px}.scene{inset:6% -6%}.stage[data-awake=true] .orb{--orb-x:-60%;--orb-y:55%;--orb-size:.4}.stage-copy.is-event .headline{font-size:22px;margin-top:6px}
   .presets{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:10px -13px 0;padding:6px 13px 12px;scrollbar-width:none}.presets::-webkit-scrollbar{display:none}.preset{flex:none}.preset{padding:8px 12px 8px 10px;font-size:12.5px;border-radius:14px}.preset svg{width:15px;height:15px}
@@ -1829,7 +1835,7 @@ class AuraDomu extends HTMLElement {
     if (evt?.kind === 'notices') {
       const notes = this.noteList();
       this.$('.headline').textContent = notes.length ? T('Powiadomienia') : T('Wszystko w porządku');
-      this.setHTML('#summary',notes.length ? `<div class="note-list">${notes.map(n=>`<button class="note-item" data-act="note" data-id="${escapeHTML(n.notification_id)}"><b>${escapeHTML(n.title || mdPlain(n.message))}</b><small>${escapeHTML([n.title ? mdPlain(n.message) : '',this.noteWhen(n)].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>` : escapeHTML(T('Brak powiadomień')));
+      this.setHTML('#summary',notes.length ? `<div class="note-list">${notes.map(n=>`<button class="note-item" data-act="note" data-id="${escapeHTML(n.notification_id)}"><span class="note-ico">${icon('bell')}</span><span class="note-text"><b>${escapeHTML(n.title || mdPlain(n.message))}</b><small>${escapeHTML(n.title ? mdPlain(n.message) : this.noteWhen(n))}</small></span>${n.title ? `<time>${escapeHTML(this.noteWhen(n))}</time>` : ''}</button>`).join('')}</div>` : escapeHTML(T('Brak powiadomień')));
     } else this.setHTML('#summary',status ? escapeHTML(status) : chips || escapeHTML(s.brief));
     this.setHTML('#stage-weather',s.weather ? `${icon('weather')}${escapeHTML(s.weather)}` : '');
     if (evt) this.$('.date').textContent = evt.at ? `${T('Zdarzenie')} · ${this.time(evt.at)}` : T(evt.kind === 'energy' ? 'Energia · na żywo' : evt.kind === 'notices' ? 'Powiadomienia' : 'Stan domu');
