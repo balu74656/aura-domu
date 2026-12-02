@@ -2659,7 +2659,7 @@ class AuraDomu extends HTMLElement {
       });
     return {row,platform:this._hass.entities[row.id]?.platform,battery,map,cons,
       status:by('_status'),room:by('_current_room'),floor:ids.find(i=>i.startsWith('select.') && i.endsWith('_selected_map')),
-      area:by('_cleaned_area'),time:by('_cleaning_time'),error:by('_error'),water:by('_low_water_warning'),charging:by('_charging_status')};
+      area:by('_cleaned_area'),tank:ids.find(i=>/^sensor\..*(?<!dock)_tank_level$/.test(i) && S[i]),time:by('_cleaning_time'),error:by('_error'),water:by('_low_water_warning'),charging:by('_charging_status')};
   }
   vacSelKey(id,floor) { return `${id}|${floor || ''}`; }
 
@@ -2675,11 +2675,12 @@ class AuraDomu extends HTMLElement {
       const busy = ['cleaning','returning'].includes(row.state);
       const bat = this.row(x.battery), level = bat && available(bat) ? Number(bat.state) : a.battery_level != null ? Number(a.battery_level) : null;
       const charging = this.row(x.charging)?.state === 'charging' || st?.state === 'charging';
-      const roomRow = this.row(x.room), area = this.row(x.area), time = this.row(x.time);
+      const roomRow = this.row(x.room), area = this.row(x.area), time = this.row(x.time), tank = this.row(x.tank);
       const rows = [
         level != null && [T('Bateria'),`${format(level)} %${charging ? ` · ${T('Ładuje się')}` : ''}`],
         roomRow && available(roomRow) && [T('Pokój'),this.vacRoomName(roomRow.state)],
         busy && a.cleaning_progress != null && [T('Postęp'),`${format(a.cleaning_progress)} %`],
+        tank && available(tank) && [T('Zbiornik wody'),`${format(tank.state)} %`],
         area && available(area) && [T('Ostatnie sprzątanie'),[format(area.state,'m²'),time && available(time) ? format(time.state,'min') : ''].filter(Boolean).join(' · ')],
       ].filter(Boolean).map(([k,v])=>`<div><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`).join('');
       const warns = [this.row(x.error),this.row(x.water)].filter(r=>r && available(r) && !/^no_/.test(r.state)).map(r=>`<span class="vac-warn">${icon('bell')}${escapeHTML(humanize(r.state))}</span>`).join('');
@@ -2698,7 +2699,7 @@ class AuraDomu extends HTMLElement {
       }).join('');
       const status = `<article class="tile${busy ? ' active' : ''}"><span class="label">${icon('vacuum')}${name}</span>
         <span class="big-value">${escapeHTML(stText)}</span>${warns}${rows ? `<div class="device-rows">${rows}</div>` : ''}
-        ${shorts ? `<span class="vac-sub">${T('Skróty')}</span><div class="vac-fan">${shorts}</div>` : ''}${fans ? `<span class="vac-sub">${T('Moc ssania')}</span>${fans}` : ''}${actions ? `<div class="device-actions">${actions}</div>` : ''}</article>`;
+        ${shorts ? `<span class="vac-sub">${T('Skróty')}</span><div class="vac-fan">${shorts}</div>` : ''}${fans ? `<span class="vac-sub">${T(a.fan_speed_list.some(f=>VAC_FAN[f]) ? 'Moc ssania' : 'Tryb pracy')}</span>${fans}` : ''}${actions ? `<div class="device-actions">${actions}</div>` : ''}</article>`;
       // mapa + přepínač patra
       const floor = this.row(x.floor), cam = this.row(x.map);
       let mapTile = '';
